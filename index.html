@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Paris 2024 — Les Jeux</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Barlow+Condensed:wght@300;400;500;600;700;800;900&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --cream: #F5F0E8;
+  --cream2: #EDE8DC;
+  --cream3: #E4DDD0;
+  --ink: #0D0D0D;
+  --ink2: #2A2A2A;
+  --ink3: #555;
+  --ink4: #888;
+  --gold: #C8922A;
+  --gold2: #E8B84B;
+  --red: #D42B2B;
+  --blue: #1A3A7A;
+  --rule: rgba(13,13,13,0.15);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--cream);
+  color: var(--ink);
+  font-family: 'Barlow', sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-x: hidden;
+  cursor: crosshair;
+}
+
+/* ── NOISE OVERLAY ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  opacity: 0.03;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+}
+
+/* ── NAV ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 0 3rem;
+  height: 56px;
+  background: var(--cream);
+  border-bottom: 1px solid var(--rule);
+}
+.nav-left {
+  display: flex; align-items: center; gap: 2.5rem;
+}
+.nav-link {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 12px; font-weight: 600;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  text-decoration: none; color: var(--ink3);
+  transition: color 0.2s;
+  position: relative;
+}
+.nav-link::after {
+  content: ''; position: absolute; left: 0; bottom: -2px; right: 0;
+  height: 1px; background: var(--gold);
+  transform: scaleX(0); transform-origin: left;
+  transition: transform 0.25s ease;
+}
+.nav-link:hover, .nav-link.active { color: var(--ink); }
+.nav-link:hover::after, .nav-link.active::after { transform: scaleX(1); }
+.nav-center {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 20px; font-weight: 900;
+  letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--ink);
+}
+.nav-right {
+  display: flex; justify-content: flex-end; align-items: center;
+}
+.nav-rings-small { display: flex; gap: 2px; }
+.nr { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid; }
+.nr:nth-child(1){border-color:#1A3A7A}
+.nr:nth-child(2){border-color:var(--gold)}
+.nr:nth-child(3){border-color:#333}
+.nr:nth-child(4){border-color:var(--red)}
+.nr:nth-child(5){border-color:#4A1A7A}
+
+/* ── HERO ── */
+#hero {
+  min-height: 100vh;
+  padding-top: 56px;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  position: relative;
+  overflow: hidden;
+}
+.hero-main {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  min-height: calc(100vh - 56px);
+}
+.hero-left {
+  border-right: 1px solid var(--rule);
+  padding: 4rem 3rem;
+  display: flex; flex-direction: column; justify-content: space-between;
+  background: var(--cream2);
+  position: relative;
+}
+.hero-left-num {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 200px; font-weight: 900;
+  color: var(--cream3); line-height: 1;
+  position: absolute; bottom: -20px; left: -10px;
+  pointer-events: none; user-select: none;
+}
+.hero-eyebrow {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 0.3em; text-transform: uppercase;
+  color: var(--red);
+}
+.hero-rings {
+  display: flex; gap: 10px; align-items: center;
+  margin: 2rem 0;
+}
+.hr-ring {
+  width: 56px; height: 56px; border-radius: 50%; border: 4px solid; flex-shrink: 0;
+}
+.hr-ring:nth-child(1){border-color:#1A3A7A}
+.hr-ring:nth-child(2){border-color:var(--gold)}
+.hr-ring:nth-child(3){border-color:#333}
+.hr-ring:nth-child(4){border-color:var(--red)}
+.hr-ring:nth-child(5){border-color:#4A1A7A}
+.hero-left-stats { position: relative; z-index: 1; }
+.hero-stat-item {
+  padding: 1rem 0;
+  border-top: 1px solid var(--rule);
+}
+.hero-stat-item:last-child { border-bottom: 1px solid var(--rule); }
+.hsi-num {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 36px; font-weight: 900; color: var(--ink);
+  line-height: 1;
+}
+.hsi-label { font-size: 12px; color: var(--ink4); letter-spacing: 0.05em; }
+
+.hero-right {
+  padding: 4rem 4rem 4rem 5rem;
+  display: flex; flex-direction: column; justify-content: center;
+  position: relative;
+}
+.hero-tag {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.25em;
+  text-transform: uppercase; color: var(--gold);
+  margin-bottom: 1.5rem;
+  display: flex; align-items: center; gap: 12px;
+}
+.hero-tag::before { content: ''; width: 40px; height: 1px; background: var(--gold); }
+.hero-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(80px, 10vw, 140px);
+  font-weight: 900;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  margin-bottom: 2rem;
+  color: var(--ink);
+}
+.hero-title em { font-style: italic; color: var(--gold); }
+.hero-desc {
+  font-size: 18px; font-weight: 300;
+  color: var(--ink3); max-width: 480px;
+  line-height: 1.75; margin-bottom: 3rem;
+}
+.hero-cta {
+  display: inline-flex; align-items: center; gap: 12px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 13px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--ink); text-decoration: none;
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 4px;
+  transition: all 0.25s;
+  width: fit-content;
+}
+.hero-cta:hover { color: var(--red); border-color: var(--red); gap: 20px; }
+.hero-rule {
+  height: 1px; background: var(--rule);
+  margin: 0 3rem;
+}
+.hero-bottom {
+  display: flex; gap: 0;
+  border-top: 1px solid var(--rule);
+}
+.hero-badge {
+  flex: 1; padding: 1.25rem 2rem;
+  border-right: 1px solid var(--rule);
+  display: flex; flex-direction: column; gap: 3px;
+}
+.hero-badge:last-child { border-right: none; }
+.hb-n {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 28px; font-weight: 900; color: var(--ink); line-height: 1;
+}
+.hb-l { font-size: 11px; color: var(--ink4); letter-spacing: 0.05em; }
+
+/* ── SECTION BASE ── */
+.s-wrap { max-width: 1400px; margin: 0 auto; padding: 8rem 3rem; }
+.s-header {
+  display: grid; grid-template-columns: auto 1fr;
+  gap: 3rem; align-items: end;
+  margin-bottom: 5rem;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid var(--rule);
+}
+.s-num {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 120px; font-weight: 900; line-height: 1;
+  color: var(--cream3); letter-spacing: -0.04em;
+}
+.s-head-right { }
+.s-label {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase;
+  color: var(--red); margin-bottom: 0.75rem;
+}
+.s-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(40px, 5vw, 72px);
+  font-weight: 900; line-height: 1;
+  color: var(--ink); letter-spacing: -0.01em;
+}
+.s-title em { font-style: italic; color: var(--gold); }
+.s-intro {
+  font-size: 16px; color: var(--ink3); max-width: 600px;
+  line-height: 1.75; font-weight: 300; margin-top: 1rem;
+}
+
+/* ── FADE IN ── */
+.fi { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+.fi.vis { opacity: 1; transform: none; }
+
+/* ── ÉCOSYSTÈME ── */
+#ecosysteme { background: var(--cream); }
+.eco-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  border: 1px solid var(--rule);
+}
+.eco-card {
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  padding: 2rem 1.5rem;
+  cursor: pointer;
+  transition: background 0.25s;
+  position: relative;
+  overflow: hidden;
+}
+.eco-card:nth-child(4n) { border-right: none; }
+.eco-card::after {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: var(--gold);
+  transform: scaleX(0); transform-origin: left;
+  transition: transform 0.35s ease;
+}
+.eco-card:hover { background: var(--cream2); }
+.eco-card:hover::after, .eco-card.open::after { transform: scaleX(1); }
+.eco-card.open { background: var(--cream2); }
+.eco-icon { font-size: 24px; margin-bottom: 1.5rem; }
+.eco-stat {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 40px; font-weight: 900;
+  color: var(--ink); line-height: 1;
+  margin-bottom: 0.25rem;
+}
+.eco-card.open .eco-stat { color: var(--gold); }
+.eco-name {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 13px; font-weight: 700; letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--ink3);
+  margin-bottom: 1rem; line-height: 1.3;
+}
+.eco-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 0; }
+.eco-tag {
+  font-size: 10px; font-weight: 600; letter-spacing: 0.06em;
+  padding: 2px 7px; border-radius: 2px;
+  font-family: 'Barlow Condensed', sans-serif;
+  text-transform: uppercase;
+}
+.t-blue { background: #EEF3FA; color: var(--blue); }
+.t-red { background: #FAEAEA; color: var(--red); }
+.t-gold { background: #FBF4E7; color: var(--gold); }
+.t-green { background: #EAF5EC; color: #1A6B2B; }
+.t-violet { background: #F3EEF8; color: #5A1A8A; }
+.eco-detail-panel {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--rule);
+  padding: 0 2rem;
+  max-height: 0; overflow: hidden;
+  transition: max-height 0.5s ease, padding 0.3s ease, opacity 0.3s ease;
+  opacity: 0;
+}
+.eco-detail-panel.open {
+  max-height: 300px; padding: 2rem;
+  opacity: 1;
+}
+.edp-inner { display: grid; grid-template-columns: 2fr 1fr; gap: 4rem; align-items: start; }
+.edp-text { font-size: 15px; color: var(--ink2); line-height: 1.8; font-weight: 300; }
+.edp-facts { display: flex; flex-direction: column; gap: 1rem; }
+.edp-fact { border-left: 2px solid var(--gold); padding-left: 1rem; }
+.edp-fact strong {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 28px; font-weight: 900; display: block; line-height: 1; color: var(--ink);
+}
+.edp-fact span { font-size: 12px; color: var(--ink4); }
+
+/* ── PERFORMANCES ── */
+#performances { background: var(--ink); color: var(--cream); }
+#performances .s-num { color: rgba(255,255,255,0.05); }
+#performances .s-title { color: var(--cream); }
+#performances .s-intro { color: rgba(245,240,232,0.6); }
+#performances .s-header { border-bottom-color: rgba(255,255,255,0.1); }
+.athlete-tabs {
+  display: flex; gap: 0;
+  border: 1px solid rgba(255,255,255,0.1);
+  width: fit-content;
+  margin-bottom: 4rem;
+}
+.ath-tab {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 13px; font-weight: 700;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  padding: 14px 32px;
+  border: none; background: transparent;
+  color: rgba(245,240,232,0.4);
+  cursor: pointer;
+  transition: all 0.25s;
+  border-right: 1px solid rgba(255,255,255,0.1);
+  font-family: 'Barlow Condensed', sans-serif;
+}
+.ath-tab:last-child { border-right: none; }
+.ath-tab:hover { color: var(--cream); background: rgba(255,255,255,0.04); }
+.ath-tab.active { background: var(--gold); color: var(--ink); }
+.ath-panel { display: none; }
+.ath-panel.active { display: block; }
+.perf-layout { display: grid; grid-template-columns: 300px 1fr; gap: 3rem; align-items: start; }
+.perf-sidebar { display: flex; flex-direction: column; gap: 0; border: 1px solid rgba(255,255,255,0.1); }
+.psc {
+  padding: 1.5rem 1.75rem;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.psc:last-child { border-bottom: none; }
+.psc-val {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 42px; font-weight: 900; color: var(--gold2);
+  line-height: 1; margin-bottom: 2px;
+}
+.psc-lbl { font-size: 11px; color: rgba(245,240,232,0.4); letter-spacing: 0.08em; text-transform: uppercase; }
+.perf-charts { display: flex; flex-direction: column; gap: 2rem; }
+.chart-panel {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  padding: 2rem;
+}
+.chart-panel h4 {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.2em;
+  text-transform: uppercase; color: rgba(245,240,232,0.35);
+  margin-bottom: 1.5rem;
+}
+.charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+.chart-panel canvas { max-height: 200px; }
+
+/* ── HÉRITAGE ── */
+#heritage { background: var(--cream); }
+.timeline-new { position: relative; }
+.timeline-new::before {
+  content: ''; position: absolute; left: 6rem; top: 0; bottom: 0;
+  width: 1px; background: var(--rule);
+}
+.tl-item {
+  display: grid; grid-template-columns: 6rem 1fr;
+  gap: 0;
+  margin-bottom: 0;
+  border-bottom: 1px solid var(--rule);
+  opacity: 0; transform: translateX(-16px);
+  transition: opacity 0.65s ease, transform 0.65s ease;
+}
+.tl-item.vis { opacity: 1; transform: none; }
+.tl-left {
+  padding: 3rem 2rem 3rem 0;
+  display: flex; flex-direction: column;
+  align-items: flex-end; justify-content: flex-start;
+  position: relative;
+}
+.tl-left::after {
+  content: ''; position: absolute;
+  right: -5px; top: 3.5rem;
+  width: 9px; height: 9px; border-radius: 50%;
+  background: var(--gold);
+  border: 2px solid var(--cream);
+  box-shadow: 0 0 0 1px var(--gold);
+}
+.tl-year {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 13px; font-weight: 700;
+  letter-spacing: 0.1em; color: var(--ink4);
+  writing-mode: vertical-rl; text-orientation: mixed;
+  transform: rotate(180deg);
+}
+.tl-right { padding: 3rem 0 3rem 3.5rem; }
+.tl-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 32px; font-weight: 700;
+  color: var(--ink); margin-bottom: 1rem;
+  line-height: 1.2;
+}
+.tl-text { font-size: 15px; color: var(--ink3); line-height: 1.8; font-weight: 300; margin-bottom: 2rem; max-width: 680px; }
+.ba-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; max-width: 600px; }
+.ba {
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--rule);
+}
+.ba-lbl {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 10px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+.ba.avant .ba-lbl { color: var(--ink4); }
+.ba.apres .ba-lbl { color: #1A6B2B; }
+.ba p { font-size: 13px; color: var(--ink3); line-height: 1.6; }
+blockquote {
+  padding: 1.5rem 2rem;
+  border-left: 3px solid var(--gold);
+  background: var(--cream2);
+  max-width: 560px;
+  margin-bottom: 1rem;
+}
+blockquote p {
+  font-family: 'Playfair Display', serif;
+  font-size: 17px; font-style: italic;
+  color: var(--ink); line-height: 1.7;
+  margin-bottom: 0.5rem;
+}
+blockquote cite { font-size: 12px; color: var(--ink4); font-style: normal; letter-spacing: 0.04em; }
+
+/* ── INNOVATIONS ── */
+#innovations { background: var(--cream2); }
+.filter-row {
+  display: flex; gap: 0; margin-bottom: 4rem;
+  border: 1px solid var(--rule);
+  width: fit-content; flex-wrap: wrap;
+}
+.filt {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+  padding: 12px 22px;
+  border: none; border-right: 1px solid var(--rule);
+  background: transparent; color: var(--ink4);
+  cursor: pointer; transition: all 0.2s;
+}
+.filt:last-child { border-right: none; }
+.filt:hover { background: var(--cream3); color: var(--ink); }
+.filt.on { background: var(--ink); color: var(--cream); }
+.inno-grid-new {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--rule);
+  border: 1px solid var(--rule);
+  margin-bottom: 6rem;
+}
+.ic {
+  background: var(--cream2);
+  padding: 2rem 1.75rem;
+  transition: background 0.25s;
+  position: relative;
+}
+.ic:hover { background: var(--cream); }
+.ic.gone { display: none; }
+.ic-cat {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 10px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase;
+  margin-bottom: 1.25rem; display: flex; align-items: center; gap: 8px;
+}
+.ic-cat::before { content: ''; width: 20px; height: 2px; }
+.cc-sport .ic-cat { color: var(--blue); }
+.cc-sport .ic-cat::before { background: var(--blue); }
+.cc-infra .ic-cat { color: #5A1A8A; }
+.cc-infra .ic-cat::before { background: #5A1A8A; }
+.cc-env .ic-cat { color: #1A6B2B; }
+.cc-env .ic-cat::before { background: #1A6B2B; }
+.cc-secu .ic-cat { color: var(--red); }
+.cc-secu .ic-cat::before { background: var(--red); }
+.cc-media .ic-cat { color: var(--gold); }
+.cc-media .ic-cat::before { background: var(--gold); }
+.cc-transport .ic-cat { color: #1A6B2B; }
+.cc-transport .ic-cat::before { background: #1A6B2B; }
+.ic-icon { font-size: 26px; margin-bottom: 0.75rem; }
+.ic-title {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 18px; font-weight: 700; color: var(--ink);
+  line-height: 1.2; margin-bottom: 0.75rem;
+}
+.ic-desc { font-size: 13px; color: var(--ink3); line-height: 1.65; margin-bottom: 1.5rem; font-weight: 300; }
+.impact-badges { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1rem; }
+.impact-badge {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 10px; font-weight: 700; letter-spacing: 0.08em;
+  padding: 3px 8px; border-radius: 2px;
+}
+.ib-high { background: #EAF5EC; color: #1A6B2B; }
+.ib-mid { background: #FBF4E7; color: var(--gold); }
+.ib-low { background: #FAEAEA; color: var(--red); }
+.impact-lbl { font-size: 11px; color: var(--ink4); display: flex; justify-content: space-between; margin-bottom: 5px; }
+.impact-lbl strong { color: var(--ink); font-weight: 600; }
+.prog { height: 2px; background: var(--cream3); position: relative; overflow: hidden; }
+.prog-fill {
+  position: absolute; top: 0; left: 0; height: 100%;
+  background: var(--ink);
+  width: 0; transition: width 1.2s cubic-bezier(0.4,0,0.2,1) 0.2s;
+}
+.ic:hover .prog-fill { background: var(--gold); }
+
+.radar-wrap {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 4rem; align-items: center;
+  border-top: 1px solid var(--rule); padding-top: 4rem;
+}
+.radar-info h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 40px; font-weight: 900; line-height: 1.1;
+  margin-bottom: 1rem; color: var(--ink);
+}
+.radar-info p { font-size: 15px; color: var(--ink3); line-height: 1.75; font-weight: 300; margin-bottom: 1.5rem; }
+.legend-item { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 13px; color: var(--ink3); }
+.legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+/* ── FOOTER ── */
+footer {
+  background: var(--ink);
+  color: var(--cream);
+  padding: 5rem 3rem 3rem;
+}
+.footer-grid {
+  display: grid; grid-template-columns: 1fr auto;
+  gap: 4rem; align-items: end;
+  padding-bottom: 3rem;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  margin-bottom: 2rem;
+}
+.footer-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 72px; font-weight: 900; line-height: 0.9;
+  letter-spacing: -0.02em;
+}
+.footer-title em { font-style: italic; color: var(--gold2); }
+.footer-sub { font-size: 15px; color: rgba(245,240,232,0.4); margin-top: 1rem; font-weight: 300; }
+.footer-rings { display: flex; gap: 10px; }
+.fr { width: 40px; height: 40px; border-radius: 50%; border: 3px solid; }
+.fr:nth-child(1){border-color:#3A6AB5}
+.fr:nth-child(2){border-color:var(--gold2)}
+.fr:nth-child(3){border-color:rgba(245,240,232,0.3)}
+.fr:nth-child(4){border-color:#C04040}
+.fr:nth-child(5){border-color:#7A4AB0}
+.footer-bottom { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+.footer-links { display: flex; gap: 2rem; }
+.footer-links a { font-family: 'Barlow Condensed', sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; text-decoration: none; color: rgba(245,240,232,0.35); transition: color 0.2s; }
+.footer-links a:hover { color: var(--gold2); }
+.footer-copy { font-size: 12px; color: rgba(245,240,232,0.2); }
+
+/* ── TEMOIGNAGE ── */
+#temoignage { background: var(--ink2); color: var(--cream); }
+#temoignage .s-title { color: var(--cream); }
+#temoignage .s-intro { color: rgba(245,240,232,0.6); }
+#temoignage .s-header { border-bottom-color: rgba(255,255,255,0.1); }
+#temoignage .s-num { color: rgba(255,255,255,0.05); }
+.temo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; }
+.temo-quote {
+  padding: 2.5rem;
+  border: 1px solid rgba(255,255,255,0.08);
+  background: rgba(255,255,255,0.03);
+  position: relative;
+}
+.temo-quote::before {
+  content: '«';
+  font-family: 'Playfair Display', serif;
+  font-size: 80px; color: var(--gold); opacity: 0.2;
+  position: absolute; top: 0.5rem; left: 1.5rem;
+  line-height: 1;
+}
+.temo-text {
+  font-family: 'Playfair Display', serif;
+  font-size: 17px; font-style: italic;
+  color: rgba(245,240,232,0.85); line-height: 1.8;
+  padding-top: 2.5rem;
+}
+.temo-author {
+  margin-top: 1.5rem;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.15em;
+  text-transform: uppercase; color: var(--gold2);
+}
+.temo-stats {
+  display: flex; flex-direction: column; gap: 2rem;
+}
+.temo-stat-item {
+  border-left: 3px solid var(--gold);
+  padding-left: 2rem;
+}
+.temo-stat-val {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 48px; font-weight: 900; color: var(--gold2);
+  line-height: 1;
+}
+.temo-stat-label { font-size: 14px; color: rgba(245,240,232,0.5); margin-top: 4px; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  nav { grid-template-columns: 1fr auto; }
+  .nav-left { display: none; }
+  .hero-main { grid-template-columns: 1fr; }
+  .hero-left { display: none; }
+  .eco-grid { grid-template-columns: repeat(2, 1fr); }
+  .perf-layout { grid-template-columns: 1fr; }
+  .charts-row { grid-template-columns: 1fr; }
+  .inno-grid-new { grid-template-columns: repeat(2, 1fr); }
+  .radar-wrap { grid-template-columns: 1fr; }
+  .s-header { grid-template-columns: 1fr; }
+  .s-num { display: none; }
+  .hero-bottom { flex-wrap: wrap; }
+  .hero-badge { min-width: 50%; }
+  .temo-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .s-wrap { padding: 5rem 1.5rem; }
+  .eco-grid { grid-template-columns: 1fr; }
+  .inno-grid-new { grid-template-columns: 1fr; }
+  .ba-row { grid-template-columns: 1fr; }
+  .filter-row { width: 100%; }
+  .filt { flex: 1; }
+}
+
+/* ── SCROLL INDICATOR ── */
+.scroll-ind {
+  position: absolute; bottom: 2rem; right: 3rem;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  opacity: 0; animation: fadeIn 0.8s ease 1.2s forwards;
+}
+.scroll-ind span {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 10px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink4);
+  writing-mode: vertical-rl;
+}
+.scroll-line { width: 1px; height: 40px; background: var(--rule); position: relative; overflow: hidden; }
+.scroll-line::after {
+  content: ''; position: absolute; top: -40px; left: 0;
+  width: 100%; height: 40px; background: var(--gold);
+  animation: slideDown 1.5s ease infinite;
+}
+@keyframes slideDown { 0%{top:-40px} 100%{top:40px} }
+@keyframes fadeIn { to { opacity: 1; } }
+@keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:none} }
+.hero-tag { opacity: 0; animation: fadeUp 0.7s ease 0.3s forwards; }
+.hero-title { opacity: 0; animation: fadeUp 0.7s ease 0.5s forwards; }
+.hero-desc { opacity: 0; animation: fadeUp 0.7s ease 0.7s forwards; }
+.hero-cta { opacity: 0; animation: fadeUp 0.7s ease 0.9s forwards; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-left">
+    <a href="#ecosysteme" class="nav-link" data-s="ecosysteme">Écosystème</a>
+    <a href="#performances" class="nav-link" data-s="performances">Performances</a>
+    <a href="#heritage" class="nav-link" data-s="heritage">Héritage</a>
+    <a href="#innovations" class="nav-link" data-s="innovations">Innovations</a>
+    <a href="#temoignage" class="nav-link" data-s="temoignage">Témoignage</a>
+  </div>
+  <div class="nav-center">Paris 2024</div>
+  <div class="nav-right">
+    <div class="nav-rings-small">
+      <div class="nr"></div><div class="nr"></div><div class="nr"></div><div class="nr"></div><div class="nr"></div>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div id="hero">
+  <div class="hero-main">
+    <div class="hero-left">
+      <div>
+        <p class="hero-eyebrow" style="opacity:0;animation:fadeUp 0.7s ease 0.2s forwards">26 Juil — 11 Août 2024</p>
+        <div class="hero-rings" style="opacity:0;animation:fadeUp 0.7s ease 0.4s forwards">
+          <div class="hr-ring"></div><div class="hr-ring"></div><div class="hr-ring"></div>
+          <div class="hr-ring"></div><div class="hr-ring"></div>
+        </div>
+      </div>
+      <div class="hero-left-stats" style="opacity:0;animation:fadeUp 0.7s ease 0.6s forwards">
+        <div class="hero-stat-item"><div class="hsi-num">10 714</div><div class="hsi-label">Athlètes</div></div>
+        <div class="hero-stat-item"><div class="hsi-num">206</div><div class="hsi-label">Nations</div></div>
+        <div class="hero-stat-item"><div class="hsi-num">329</div><div class="hsi-label">Épreuves</div></div>
+        <div class="hero-stat-item"><div class="hsi-num">32</div><div class="hsi-label">Sports</div></div>
+      </div>
+      <div class="hero-left-num">24</div>
+    </div>
+    <div class="hero-right">
+      <p class="hero-tag">Jeux Olympiques d'été</p>
+      <h1 class="hero-title">La<br><em>capitale</em><br>du monde</h1>
+      <p class="hero-desc">Pour dix-sept jours, Paris a cessé d'être une ville pour devenir quelque chose d'autre — une idée, un rêve partagé par quatre milliards d'êtres humains.</p>
+      <a href="#ecosysteme" class="hero-cta">Explorer les Jeux →</a>
+    </div>
+  </div>
+  <div class="hero-bottom">
+    <div class="hero-badge"><div class="hb-n">8,8 Md€</div><div class="hb-l">Budget global</div></div>
+    <div class="hero-badge"><div class="hb-n">10,7 Md€</div><div class="hb-l">Impact économique</div></div>
+    <div class="hero-badge"><div class="hb-n">−50%</div><div class="hb-l">Empreinte carbone vs Londres 2012</div></div>
+    <div class="hero-badge"><div class="hb-n">150 000</div><div class="hb-l">Emplois créés</div></div>
+    <div class="hero-badge"><div class="hb-n">95%</div><div class="hb-l">Sites existants ou temporaires</div></div>
+  </div>
+  <div class="scroll-ind"><span>Défiler</span><div class="scroll-line"></div></div>
+</div>
+
+<!-- ÉCOSYSTÈME -->
+<section id="ecosysteme">
+<div class="s-wrap">
+  <div class="s-header fi">
+    <div class="s-num">01</div>
+    <div class="s-head-right">
+      <p class="s-label">Gouvernance & Organisation</p>
+      <h2 class="s-title">La machine<br><em>olympique</em></h2>
+      <p class="s-intro">Quatre piliers organisationnels, un budget de 8,8 milliards d'euros, et un héritage pensé pour durer. Cliquez pour creuser.</p>
+    </div>
+  </div>
+  <div class="eco-grid fi">
+    <!-- Row 1 -->
+    <div class="eco-card" onclick="openEco(this,'eco1')">
+      <div class="eco-icon">🌐</div>
+      <div class="eco-stat">CIO</div>
+      <div class="eco-name">Comité International Olympique</div>
+      <div class="eco-tags"><span class="eco-tag t-blue">Propriétaire des Jeux</span><span class="eco-tag t-gold">Charte Olympique</span></div>
+    </div>
+    <div class="eco-card" onclick="openEco(this,'eco2')">
+      <div class="eco-icon">🏛️</div>
+      <div class="eco-stat">COJO</div>
+      <div class="eco-name">Paris 2024 — Tony Estanguet</div>
+      <div class="eco-tags"><span class="eco-tag t-red">Budget</span><span class="eco-tag t-violet">Sécurité</span><span class="eco-tag t-gold">Logistique</span></div>
+    </div>
+    <div class="eco-card" onclick="openEco(this,'eco3')">
+      <div class="eco-icon">🏅</div>
+      <div class="eco-stat">CNOSF</div>
+      <div class="eco-name">Mouvement Olympique Français</div>
+      <div class="eco-tags"><span class="eco-tag t-blue">Fédérations sportives</span><span class="eco-tag t-green">Athlètes</span></div>
+    </div>
+    <div class="eco-card" onclick="openEco(this,'eco4')">
+      <div class="eco-icon">🏗️</div>
+      <div class="eco-stat">SOLIDEO</div>
+      <div class="eco-name">Infrastructures Pérennes</div>
+      <div class="eco-tags"><span class="eco-tag t-violet">Village des Athlètes</span><span class="eco-tag t-green">Durable</span></div>
+    </div>
+    <div class="eco-detail-panel" id="eco1">
+      <div class="edp-inner">
+        <p class="edp-text">Le CIO est propriétaire des Jeux Olympiques. Il définit la Charte Olympique et supervise chaque édition. Pour Paris 2024, il a contribué au financement privé qui représente 50% du budget global de 8,8 milliards d'euros, aux côtés des partenaires commerciaux.</p>
+        <div class="edp-facts"><div class="edp-fact"><strong>50%</strong><span>Fonds privés (CIO + partenaires)</span></div><div class="edp-fact"><strong>8,8 Md€</strong><span>Budget global total</span></div></div>
+      </div>
+    </div>
+    <div class="eco-detail-panel" id="eco2">
+      <div class="edp-inner">
+        <p class="edp-text">Dirigé par Tony Estanguet, le COJO Paris 2024 a assuré l'organisation opérationnelle complète : budget, sécurité, logistique. Il a coordonné les 35 sites olympiques et la cérémonie d'ouverture inédite sur la Seine.</p>
+        <div class="edp-facts"><div class="edp-fact"><strong>35</strong><span>Sites olympiques gérés</span></div><div class="edp-fact"><strong>600K</strong><span>Spectateurs cérémonie d'ouverture</span></div></div>
+      </div>
+    </div>
+    <div class="eco-detail-panel" id="eco3">
+      <div class="edp-inner">
+        <p class="edp-text">Le CNOSF représente le mouvement olympique en France et accompagne les fédérations sportives dans la préparation des athlètes. La France a terminé avec un bilan historique grâce notamment à Léon Marchand.</p>
+        <div class="edp-facts"><div class="edp-fact"><strong>206</strong><span>Nations représentées</span></div><div class="edp-fact"><strong>329</strong><span>Épreuves organisées</span></div></div>
+      </div>
+    </div>
+    <div class="eco-detail-panel" id="eco4">
+      <div class="edp-inner">
+        <p class="edp-text">La SOLIDEO a piloté la construction et rénovation des infrastructures pérennes, dont le Village des Athlètes à Saint-Denis. Ces ouvrages ont vocation à servir les habitants bien après la clôture des Jeux.</p>
+        <div class="edp-facts"><div class="edp-fact"><strong>95%</strong><span>Sites existants ou temporaires</span></div><div class="edp-fact"><strong>Saint-Denis</strong><span>Village des Athlètes reconverti</span></div></div>
+      </div>
+    </div>
+
+    <!-- Row 2 -->
+    <div class="eco-card" onclick="openEco(this,'eco5')">
+      <div class="eco-icon">💶</div>
+      <div class="eco-stat">10,7 Md</div>
+      <div class="eco-name">Retombées économiques</div>
+      <div class="eco-tags"><span class="eco-tag t-gold">Sur 10 ans</span><span class="eco-tag t-green">150K emplois</span></div>
+    </div>
+    <div class="eco-card" onclick="openEco(this,'eco6')">
+      <div class="eco-icon">🚇</div>
+      <div class="eco-stat">3</div>
+      <div class="eco-name">Améliorations transport</div>
+      <div class="eco-tags"><span class="eco-tag t-blue">Ligne 16</span><span class="eco-tag t-violet">T1 · T8</span></div>
+    </div>
+    <div class="eco-card" onclick="openEco(this,'eco7')">
+      <div class="eco-icon">🌿</div>
+      <div class="eco-stat">−50%</div>
+      <div class="eco-name">Réduction carbone</div>
+      <div class="eco-tags"><span class="eco-tag t-green">vs Londres 2012</span><span class="eco-tag t-gold">Modèle responsable</span></div>
+    </div>
+    <div class="eco-card" onclick="openEco(this,'eco8')">
+      <div class="eco-icon">🏄</div>
+      <div class="eco-stat">Tahiti</div>
+      <div class="eco-name">Dimension décentralisée</div>
+      <div class="eco-tags"><span class="eco-tag t-blue">Surf en Polynésie</span><span class="eco-tag t-red">Envergure mondiale</span></div>
+    </div>
+    <div class="eco-detail-panel" id="eco5">
+      <div class="edp-inner">
+        <p class="edp-text">Les retombées économiques des Jeux sont estimées à 10,7 milliards d'euros sur une dizaine d'années. L'événement a mobilisé 150 000 postes directs et indirects : construction, accueil, sécurité, logistique et tourisme.</p>
+        <div class="edp-facts"><div class="edp-fact"><strong>10,7 Md€</strong><span>Impact économique estimé</span></div><div class="edp-fact"><strong>150 000</strong><span>Emplois directs et indirects</span></div></div>
+      </div>
+    </div>
+    <div class="eco-detail-panel" id="eco6">
+      <div class="edp-inner">
+        <p class="edp-text">Les Jeux ont accéléré les investissements de transport en Île-de-France. La Ligne 16 du Grand Paris Express relie désormais Saint-Denis à Noisy-le-Grand. Les tramways T1 et T8 ont été prolongés pour desservir les sites olympiques.</p>
+        <div class="edp-facts"><div class="edp-fact"><strong>Ligne 16</strong><span>Grand Paris Express étendu</span></div><div class="edp-fact"><strong>T1 + T8</strong><span>Tramways prolongés</span></div></div>
+      </div>
+    </div>
+    <div class="eco-detail-panel" id="eco7">
+      <div class="edp-inner">
+        <p class="edp-text">Paris 2024 visait une réduction de 50% des émissions de CO₂ par rapport aux Jeux de Londres 2012. 95% des sites étaient existants ou temporaires pour limiter l'impact environnemental. L'IA a permis de réduire de 30% la consommation énergétique des infrastructures temporaires.</p>
+        <div class="edp-facts"><div class="edp-fact"><strong>−50%</strong><span>Émissions CO₂ vs Londres 2012</span></div><div class="edp-fact"><strong>−30%</strong><span>Consommation énergétique par IA</span></div></div>
+      </div>
+    </div>
+    <div class="eco-detail-panel" id="eco8">
+      <div class="edp-inner">
+        <p class="edp-text">Les épreuves de surf se sont déroulées à Tahiti en Polynésie française, illustrant l'envergure internationale des Jeux. Paris et l'Île-de-France ont accueilli les principaux sites : Stade de France, Bercy Arena, Grand Palais, Place de la Concorde et Château de Versailles.</p>
+        <div class="edp-facts"><div class="edp-fact"><strong>35</strong><span>Sites en France et outre-mer</span></div><div class="edp-fact"><strong>Tahiti</strong><span>Épreuves de surf</span></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- PERFORMANCES -->
+<section id="performances">
+<div class="s-wrap">
+  <div class="s-header fi">
+    <div class="s-num" style="color:rgba(255,255,255,0.05)">02</div>
+    <div class="s-head-right">
+      <p class="s-label">Performances</p>
+      <h2 class="s-title" style="color:var(--cream)">Léon Marchand<br><em>une saison historique</em></h2>
+      <p class="s-intro">Cinq performances majeures en 2024. Un record olympique. Trois médailles aux JO de Paris. La progression d'un champion.</p>
+    </div>
+  </div>
+  <div class="athlete-tabs fi">
+    <button class="ath-tab active" onclick="switchAth('marchand',this)">400 m 4 Nages</button>
+    <button class="ath-tab" onclick="switchAth('papillon',this)">200 m Papillon</button>
+    <button class="ath-tab" onclick="switchAth('saison',this)">Saison 2024</button>
+  </div>
+
+  <!-- 400m 4 NAGES -->
+  <div class="ath-panel active" id="ap-marchand">
+    <div class="perf-layout fi">
+      <div class="perf-sidebar">
+        <div class="psc"><div class="psc-val">4:07.70</div><div class="psc-lbl">Championnats de France — Avr. 2024</div></div>
+        <div class="psc"><div class="psc-val">4:06.10</div><div class="psc-lbl">Championnats du Monde — Doha (Fév.)</div></div>
+        <div class="psc"><div class="psc-val">4:02.50</div><div class="psc-lbl">Record Olympique — Paris (Août)</div></div>
+        <div class="psc"><div class="psc-val">−5 s</div><div class="psc-lbl">Progression totale sur la saison</div></div>
+        <div class="psc"><div class="psc-val">Or</div><div class="psc-lbl">Médaille Olympique</div></div>
+      </div>
+      <div class="perf-charts">
+        <div class="charts-row">
+          <div class="chart-panel"><h4>Progression chronométrique 2024</h4><canvas id="cm-bar"></canvas></div>
+          <div class="chart-panel"><h4>Clés du succès</h4><canvas id="cm-radar"></canvas></div>
+        </div>
+        <div class="chart-panel"><h4>Évolution du 400 m 4 nages — Championnats de France → JO Paris</h4><canvas id="cm-line"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 200m PAPILLON -->
+  <div class="ath-panel" id="ap-papillon">
+    <div class="perf-layout fi">
+      <div class="perf-sidebar">
+        <div class="psc"><div class="psc-val">1:52.20</div><div class="psc-lbl">Temps aux JO Paris 2024</div></div>
+        <div class="psc"><div class="psc-val">Argent</div><div class="psc-lbl">Médaille Olympique</div></div>
+        <div class="psc"><div class="psc-val">Nouvel</div><div class="psc-lbl">Objectif de performance</div></div>
+        <div class="psc"><div class="psc-val">3</div><div class="psc-lbl">Épreuves différentes aux JO</div></div>
+        <div class="psc"><div class="psc-val">2 Or + 1 Arg</div><div class="psc-lbl">Bilan JO Paris 2024</div></div>
+      </div>
+      <div class="perf-charts">
+        <div class="charts-row">
+          <div class="chart-panel"><h4>Comparaison des épreuves olympiques</h4><canvas id="ce-bar"></canvas></div>
+          <div class="chart-panel"><h4>Profil multi-épreuves</h4><canvas id="ce-radar"></canvas></div>
+        </div>
+        <div class="chart-panel"><h4>Médailles obtenues aux JO Paris 2024</h4><canvas id="ce-line"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SAISON COMPLÈTE -->
+  <div class="ath-panel" id="ap-saison">
+    <div class="perf-layout fi">
+      <div class="perf-sidebar">
+        <div class="psc"><div class="psc-val">3</div><div class="psc-lbl">Médailles olympiques (2 or, 1 argent)</div></div>
+        <div class="psc"><div class="psc-val">1</div><div class="psc-lbl">Record olympique établi</div></div>
+        <div class="psc"><div class="psc-val">5+</div><div class="psc-lbl">Secondes gagnées sur 400 m 4N</div></div>
+        <div class="psc"><div class="psc-val">22</div><div class="psc-lbl">Ans — prodige français</div></div>
+        <div class="psc"><div class="psc-val">100%</div><div class="psc-lbl">Pic de forme aux JO (planification exemplaire)</div></div>
+      </div>
+      <div class="perf-charts">
+        <div class="charts-row">
+          <div class="chart-panel"><h4>Analyse de la performance 2024</h4><canvas id="cb-bar"></canvas></div>
+          <div class="chart-panel"><h4>Qualités déterminantes</h4><canvas id="cb-radar"></canvas></div>
+        </div>
+        <div class="chart-panel"><h4>Progression des chronos 400 m 4 nages — Avr. → Août 2024</h4><canvas id="cb-line"></canvas></div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- HÉRITAGE -->
+<section id="heritage">
+<div class="s-wrap">
+  <div class="s-header fi">
+    <div class="s-num">03</div>
+    <div class="s-head-right">
+      <p class="s-label">Héritage</p>
+      <h2 class="s-title">Ce qui reste<br>quand la flamme<br><em>s'éteint</em></h2>
+      <p class="s-intro">De Saint-Denis à l'Île-de-France, les Jeux ont déclenché une dynamique de transformation urbaine, sociale et sportive sans précédent.</p>
+    </div>
+  </div>
+  <div class="timeline-new">
+    <div class="tl-item">
+      <div class="tl-left"><div class="tl-year">2020–2023</div></div>
+      <div class="tl-right">
+        <h3 class="tl-title">Saint-Denis : la transformation silencieuse</h3>
+        <p class="tl-text">Depuis 2020, les chantiers des Jeux ont profondément transformé Saint-Denis. Routes refaites, nouveaux logements, pistes cyclables aménagées, tramways prolongés. Le quartier du Village des Athlètes — l'un des territoires les plus défavorisés d'Île-de-France — a été entièrement repensé avec espaces verts, zones piétonnes et accessibilité.</p>
+        <div class="ba-row">
+          <div class="ba avant"><div class="ba-lbl">Avant 2020</div><p>Chômage élevé, transports saturés, peu d'espaces verts, quartiers négligés, image difficile</p></div>
+          <div class="ba apres"><div class="ba-lbl">Après les Jeux</div><p>Écoquartier avec crèche, logements familiaux, espaces publics modernes, énergie propre, végétalisation</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-left"><div class="tl-year">2024</div></div>
+      <div class="tl-right">
+        <h3 class="tl-title">Un héritage sportif accessible à tous</h3>
+        <p class="tl-text">Pour la Seine-Saint-Denis, les Jeux ont laissé trois legs concrets : de nouveaux équipements sportifs accessibles à la population locale, la transformation du Village des Athlètes en quartier habitable durable, et une amélioration durable de la pratique sportive pour tous les habitants.</p>
+        <div class="ba-row">
+          <div class="ba avant"><div class="ba-lbl">Avant</div><p>Accès limité aux équipements sportifs, ratio parmi les plus bas d'Île-de-France</p></div>
+          <div class="ba apres"><div class="ba-lbl">Héritage olympique</div><p>Équipements sportifs ouverts au public, piscines, terrains, centres remis à neuf</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-left"><div class="tl-year">Emplois</div></div>
+      <div class="tl-right">
+        <h3 class="tl-title">Un impact économique local concret</h3>
+        <p class="tl-text">L'impact sur l'emploi a été réel pour les habitants du département. Beaucoup de jeunes ont trouvé du travail sur les chantiers, dans la sécurité ou l'accueil des visiteurs. Les Jeux ont représenté pour certains la première chance d'acquérir une expérience professionnelle valorisante, même si une partie des contrats restait temporaire.</p>
+        <blockquote>
+          <p>"Ce n'est pas une révolution économique, mais cela a redonné de l'espoir à des familles qui avaient perdu confiance."</p>
+          <cite>— Farid, habitant de Saint-Denis depuis 20 ans</cite>
+        </blockquote>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-left"><div class="tl-year">Transports</div></div>
+      <div class="tl-right">
+        <h3 class="tl-title">Mobilité renforcée, isolement réduit</h3>
+        <p class="tl-text">Le Grand Paris Express avance à grands pas avec la future Ligne 16 reliant Saint-Denis à Noisy-le-Grand. Les tramways T1 et T8 ont été prolongés vers les sites olympiques. Ces améliorations réduisent le sentiment d'isolement et ouvrent de nouvelles perspectives de déplacement, d'emploi et d'études pour toute la région.</p>
+        <div class="ba-row">
+          <div class="ba avant"><div class="ba-lbl">Avant les Jeux</div><p>Transports saturés, sentiment d'isolement, connexions insuffisantes vers le reste de l'Île-de-France</p></div>
+          <div class="ba apres"><div class="ba-lbl">Héritage transport</div><p>Ligne 16 (Grand Paris Express), T1 prolongé, T8 vers les sites — accessibilité durablement améliorée</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-left"><div class="tl-year">Vigilance</div></div>
+      <div class="tl-right">
+        <h3 class="tl-title">Des zones d'ombre à surveiller</h3>
+        <p class="tl-text">Les transformations ne sont pas sans effets négatifs. Les loyers ont commencé à augmenter et des promoteurs immobiliers s'intéressent aux quartiers rénovés. Certains habitants craignent de ne plus pouvoir rester dans leurs logements. Tous les emplois créés pendant les Jeux ne se pérenniseront pas. Il convient de rester vigilant pour que ces transformations profitent aux habitants de longue date.</p>
+        <blockquote>
+          <p>"La flamme olympique ne doit pas s'éteindre une fois les Jeux terminés : elle doit continuer à éclairer notre quotidien."</p>
+          <cite>— Farid, résident de Saint-Denis</cite>
+        </blockquote>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- INNOVATIONS -->
+<section id="innovations">
+<div class="s-wrap">
+  <div class="s-header fi">
+    <div class="s-num">04</div>
+    <div class="s-head-right">
+      <p class="s-label">Innovations Technologiques</p>
+      <h2 class="s-title">Paris 2024<br>a inventé<br><em>quelque chose</em></h2>
+      <p class="s-intro">IA, blockchain, 8K, mobilité intelligente, durabilité énergétique — les technologies qui ont transformé l'organisation et le vécu des Grands Jeux.</p>
+    </div>
+  </div>
+  <div class="filter-row fi">
+    <button class="filt on" onclick="filt('all',this)">Tout</button>
+    <button class="filt" onclick="filt('sport',this)">Sport & IA</button>
+    <button class="filt" onclick="filt('secu',this)">Sécurité</button>
+    <button class="filt" onclick="filt('media',this)">Médias 8K</button>
+    <button class="filt" onclick="filt('transport',this)">Transport</button>
+    <button class="filt" onclick="filt('env',this)">Durabilité</button>
+  </div>
+  <div class="inno-grid-new">
+    <!-- SPORT & IA -->
+    <div class="ic cc-sport fi" data-c="sport">
+      <span class="ic-cat">Sport & IA</span>
+      <div class="ic-icon">⏱️</div>
+      <div class="ic-title">Chronométrage IA ultra-précis</div>
+      <div class="ic-desc">Mesure instantanée des performances, détection automatique des faux départs et analyse technique approfondie des athlètes en temps réel.</div>
+      <div class="impact-badges">
+        <span class="impact-badge ib-high">Efficacité +++</span>
+        <span class="impact-badge ib-mid">Acceptabilité +</span>
+        <span class="impact-badge ib-high">Pérennité +++</span>
+      </div>
+      <div class="impact-lbl"><span>Impact global</span><strong>100%</strong></div>
+      <div class="prog"><div class="prog-fill" data-w="100"></div></div>
+    </div>
+    <div class="ic cc-sport fi" data-c="sport">
+      <span class="ic-cat">Sport & IA</span>
+      <div class="ic-icon">📊</div>
+      <div class="ic-title">Analyse biomécanique avancée</div>
+      <div class="ic-desc">Analyse vidéo IA avec détection automatisée des infractions et analyse biomécanique approfondie des mouvements des athlètes.</div>
+      <div class="impact-badges">
+        <span class="impact-badge ib-high">Efficacité +++</span>
+        <span class="impact-badge ib-mid">Acceptabilité ++</span>
+        <span class="impact-badge ib-high">Pérennité +++</span>
+      </div>
+      <div class="impact-lbl"><span>Acceptabilité</span><strong>67%</strong></div>
+      <div class="prog"><div class="prog-fill" data-w="67"></div></div>
+    </div>
+
+    <!-- SÉCURITÉ -->
+    <div class="ic cc-secu fi" data-c="secu">
+      <span class="ic-cat">Sécurité</span>
+      <div class="ic-icon">👁️</div>
+      <div class="ic-title">Systèmes prédictifs de foules</div>
+      <div class="ic-desc">Analyse comportementale des foules et prévention des incidents grâce à l'IA et aux drones de surveillance en temps réel.</div>
+      <div class="impact-badges">
+        <span class="impact-badge ib-mid">Efficacité ++</span>
+        <span class="impact-badge ib-low">Acceptabilité +</span>
+        <span class="impact-badge ib-mid">Pérennité ++</span>
+      </div>
+      <div class="impact-lbl"><span>Impact</span><strong>75%</strong></div>
+      <div class="prog"><div class="prog-fill" data-w="75"></div></div>
+    </div>
+    <div class="ic cc-secu fi" data-c="secu">
+      <span class="ic-cat">Sécurité</span>
+      <div class="ic-icon">🔗</div>
+      <div class="ic-title">Billetterie Blockchain</div>
+      <div class="ic-desc">Gestion sécurisée des billets, lutte contre la fraude et fluidité maximale à l'entrée des sites grâce à la technologie blockchain.</div>
+      <div class="impact-badges">
+        <span class="impact-badge ib-high">Efficacité +++</span>
+        <span class="impact-badge ib-high">Acceptabilité +++</span>
+        <span class="impact-badge ib-high">Pérennité +++</span>
+      </div>
+      <div class="impact-lbl"><span>Impact global</span><strong>100%</strong></div>
+      <div class="prog"><div class="prog-fill" data-w="100"></div></div>
+    </div>
+
+    <!-- MÉDIAS 8K -->
+    <div class="ic cc-media fi" data-c="media">
+      <span class="ic-cat">Médias 8K</span>
+      <div class="ic-icon">📺</div>
+      <div class="ic-title">Diffusion Nouvelle Génération 8K</div>
+      <div class="ic-desc">Expérience immersive à distance pour les spectateurs avec diffusion 8K et contenus interactifs en réalité augmentée. Qualité d'image exceptionnelle et accessibilité mondiale.</div>
+      <div class="impact-badges">
+        <span class="impact-badge ib-mid">Efficacité ++</span>
+        <span class="impact-badge ib-high">Acceptabilité +++</span>
+        <span class="impact-badge ib-mid">Pérennité ++</span>
+      </div>
+      <div class="impact-lbl"><span>Acceptabilité</span><strong>90%</strong></div>
+      <div class="prog"><div class="prog-fill" data-w="90"></div></div>
+    </div>
+    <div class="ic cc-media fi" data-c="media">
+      <span class="ic-cat">Médias 8K</span>
+      <div class="ic-icon">🥽</div>
+      <div class="ic-title">Réalité Augmentée Interactive</div>
+      <div class="ic-desc">Contenus interactifs enrichis en réalité augmentée permettant aux spectateurs du monde entier de vivre les compétitions de façon immersive.</div>
+      <div class="impact-badges">
+        <span class="impact-badge ib-mid">Efficacité ++</span>
+        <span class="impact-badge ib-high">Acceptabilité +++</span>
+        <span class="impact-badge ib-mid">Pérennité ++</span>
+      </div>
+      <div class="impact-lbl"><span>Impact</span><strong>80%</strong></div>
+      <div class="prog"><div class="prog-fill" data-w="80"></div></div>
+    </div>
+
+    <!-- TRANSPORT -->
+    <div class="ic cc-transport fi" data-c="transport">
+      <span class="ic-cat">Transport Intelligent</span>
+      <div class="ic-icon">🚦</div>
+      <div class="ic-title">Gestion du trafic par IA</div>
+      <div class="ic-desc">Coordination intelligente des flux de spectateurs, optimisation des trajets et réduction des embouteillages grâce à des algorithmes prédictifs.</div>
+      <div class="impact-badges">
+        <span class="impact-badge ib-mid">Efficacité ++</span>
+        <span class="impact-badge ib-mid">Acceptabilité ++</span>
+        <span class="impact-badge ib-mid">Pérennité ++</span>
+      </div>
+      <div class="impact-lbl"><span>Impact global</span><strong>75%</strong></div>
+      <div class="prog"><div class="prog-fill" data-w="75"></div></div>
+    </div>
+    <div class="ic cc-transport fi" data-c="transport">
+      <span class="ic-cat">Transport Intelligent</span>
+      <div class="ic-icon">🚌</div>
+      <div class="ic-title">Navettes autonomes vers les sites</div>
+      <div class="ic-desc">Transport automatisé vers les sites olympiques pour réduire la congestion et améliorer l'accessibilité optimale pour tous les spectateurs.</div>
+      <div class="impact-badges">
+        <span class="impact-badge ib-mid">Efficacité ++</span>
+        <span class="impact-badge ib-mid">Acceptabilité ++</span>
+        <span class="impact-badge ib-mid">Pérennité ++</span>
+      </div>
+      <div class="impact-lbl"><span>Impact</span><strong>72%</strong></div>
+      <div class="prog"><div class="prog-fill" data-w="72"></div></div>
+    </div>
+
+    <!-- DURABILITÉ -->
+    <div class="ic cc-env fi" data-c="env">
+      <span class="ic-cat">Durabilité énergétique</span>
+      <div class="ic-icon">⚡</div>
+      <div class="ic-title">Optimisation énergétique par IA</div>
+      <div class="ic-desc">L'IA réduit significativement l'empreinte énergétique des sites temporaires grâce à un suivi en temps réel et une optimisation automatisée — 30% de réduction de consommation atteinte.</div>
+      <div class="impact-badges">
+        <span class="impact-badge ib-high">Efficacité +++</span>
+        <span class="impact-badge ib-high">Acceptabilité +++</span>
+        <span class="impact-badge ib-high">Pérennité +++</span>
+      </div>
+      <div class="impact-lbl"><span>Réduction énergétique</span><strong>30%</strong></div>
+      <div class="prog"><div class="prog-fill" data-w="30"></div></div>
+    </div>
+    <div class="ic cc-env fi" data-c="env">
+      <span class="ic-cat">Durabilité énergétique</span>
+      <div class="ic-icon">📡</div>
+      <div class="ic-title">Monitoring continu 100% temps réel</div>
+      <div class="ic-desc">Suivi continu de la consommation d'énergie des infrastructures temporaires avec impact triple : efficacité, acceptabilité et pérennité maximales.</div>
+      <div class="impact-badges">
+        <span class="impact-badge ib-high">Efficacité +++</span>
+        <span class="impact-badge ib-high">Acceptabilité +++</span>
+        <span class="impact-badge ib-high">Pérennité +++</span>
+      </div>
+      <div class="impact-lbl"><span>Suivi en temps réel</span><strong>100%</strong></div>
+      <div class="prog"><div class="prog-fill" data-w="100"></div></div>
+    </div>
+  </div>
+
+  <!-- SCÉNARIOS D'AVENIR -->
+  <div class="radar-wrap fi">
+    <div class="radar-info">
+      <h3>Scénarios d'avenir 2025–2030</h3>
+      <p>Trois scénarios pour l'adoption des innovations technologiques testées lors de Paris 2024 — de la réutilisation généralisée à l'abandon faute de cadre.</p>
+      <div class="legend-item"><div class="legend-dot" style="background:#1A6B2B"></div>Scénario Optimiste — Technologies réutilisées à grande échelle</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--gold)"></div>Scénario Intermédiaire — Adoption ponctuelle freinée par les coûts</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>Scénario Pessimiste — Abandon faute de budget ou de cadre juridique</div>
+    </div>
+    <div><canvas id="radar-comp" style="max-height:340px"></canvas></div>
+  </div>
+</div>
+</section>
+
+<!-- TÉMOIGNAGE -->
+<section id="temoignage">
+<div class="s-wrap">
+  <div class="s-header fi">
+    <div class="s-num" style="color:rgba(255,255,255,0.05)">05</div>
+    <div class="s-head-right">
+      <p class="s-label">Témoignage — Saint-Denis</p>
+      <h2 class="s-title" style="color:var(--cream)">Vingt ans<br><em>à Saint-Denis</em></h2>
+      <p class="s-intro" style="color:rgba(245,240,232,0.6)">Farid habite Saint-Denis depuis vingt ans. Quand les Jeux ont été annoncés, il a ressenti un mélange de fierté et de scepticisme. Voici son regard sur la transformation.</p>
+    </div>
+  </div>
+  <div class="temo-grid fi">
+    <div>
+      <div class="temo-quote">
+        <p class="temo-text">Quand j'ai appris que les Jeux Olympiques 2024 allaient se dérouler ici, j'ai ressenti un mélange de fierté et de scepticisme. Fierté parce que notre ville allait enfin apparaître sur la scène mondiale, scepticisme parce que, depuis longtemps, les promesses de rénovation avaient souvent laissé la population sur sa faim.</p>
+        <div class="temo-author">Farid — Habitant de Saint-Denis depuis 20 ans</div>
+      </div>
+      <br>
+      <div class="temo-quote">
+        <p class="temo-text">Malgré ces zones d'ombre, je reste convaincu que les Jeux sont une chance pour notre territoire. Ils ont déclenché une dynamique de rénovation et de modernisation qui, sans cet événement, aurait pris beaucoup plus de temps, voire n'aurait jamais eu lieu.</p>
+        <div class="temo-author">Farid — Résident et témoin de la transformation</div>
+      </div>
+    </div>
+    <div class="temo-stats fi">
+      <div class="temo-stat-item">
+        <div class="temo-stat-val">20 ans</div>
+        <div class="temo-stat-label">de vie à Saint-Denis pour Farid</div>
+      </div>
+      <div class="temo-stat-item">
+        <div class="temo-stat-val">2020</div>
+        <div class="temo-stat-label">Début des changements visibles dans le quartier</div>
+      </div>
+      <div class="temo-stat-item">
+        <div class="temo-stat-val">+Emplois</div>
+        <div class="temo-stat-label">Chantiers, sécurité, accueil — espoir pour les familles</div>
+      </div>
+      <div class="temo-stat-item">
+        <div class="temo-stat-val">⚠️ Loyers</div>
+        <div class="temo-stat-label">Hausse des prix, risque de gentrification à surveiller</div>
+      </div>
+      <div class="temo-stat-item">
+        <div class="temo-stat-val">Ligne 16</div>
+        <div class="temo-stat-label">Grand Paris Express — fin de l'isolement du territoire</div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <h2 class="footer-title">Paris<br><em>2024</em></h2>
+      <p class="footer-sub">26 juillet — 11 août 2024 · La lumière reste.</p>
+    </div>
+    <div class="footer-rings">
+      <div class="fr"></div><div class="fr"></div><div class="fr"></div><div class="fr"></div><div class="fr"></div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-links">
+      <a href="#ecosysteme">Écosystème</a>
+      <a href="#performances">Performances</a>
+      <a href="#heritage">Héritage</a>
+      <a href="#innovations">Innovations</a>
+      <a href="#temoignage">Témoignage</a>
+    </div>
+    <p class="footer-copy">© 2024 Paris 2024 — Site créé à des fins éducatives.</p>
+  </div>
+</footer>
+
+<script>
+// Chart defaults
+Chart.defaults.color = 'rgba(245,240,232,0.4)';
+Chart.defaults.borderColor = 'rgba(255,255,255,0.08)';
+const GOLD = '#E8B84B';
+const INK = '#0D0D0D';
+const INKL = 'rgba(13,13,13,0.12)';
+
+function mkBar(id, labels, data, dark=false) {
+  const bg = dark ? 'rgba(232,184,75,0.15)' : 'rgba(200,146,42,0.12)';
+  const bc = dark ? GOLD : '#C8922A';
+  return new Chart(document.getElementById(id), {
+    type: 'bar',
+    data: { labels, datasets: [{ data, backgroundColor: bg, borderColor: bc, borderWidth: 1, borderRadius: 4 }] },
+    options: { responsive:true, maintainAspectRatio:true, plugins:{legend:{display:false}},
+      scales:{ y:{ticks:{color: dark?'rgba(245,240,232,0.3)':'rgba(13,13,13,0.35)',font:{size:10}}, grid:{color: dark?'rgba(255,255,255,0.05)':INKL}}, x:{ticks:{color: dark?'rgba(245,240,232,0.3)':'rgba(13,13,13,0.35)',font:{size:10}}, grid:{display:false}} } }
+  });
+}
+function mkRadar(id, data, dark=false) {
+  const gl = dark?'rgba(255,255,255,0.05)':INKL;
+  const tc = dark?'rgba(245,240,232,0.4)':'rgba(13,13,13,0.5)';
+  const ac = dark?GOLD:'#C8922A';
+  return new Chart(document.getElementById(id), {
+    type:'radar',
+    data:{ labels:['Planification','Endurance','Technique','Explosivité','Mental','Récupération'], datasets:[{ data, backgroundColor: dark?'rgba(232,184,75,0.12)':'rgba(200,146,42,0.1)', borderColor:ac, borderWidth:2, pointBackgroundColor:ac, pointRadius:4 }] },
+    options:{ responsive:true, maintainAspectRatio:true, plugins:{legend:{display:false}}, scales:{r:{min:0,max:100,ticks:{display:false},grid:{color:gl},pointLabels:{color:tc,font:{size:10}}}} }
+  });
+}
+function mkLine(id, labels, data, dark=false) {
+  const bc = dark?GOLD:'#C8922A';
+  const bg = dark?'rgba(232,184,75,0.08)':'rgba(200,146,42,0.07)';
+  return new Chart(document.getElementById(id), {
+    type:'line',
+    data:{ labels, datasets:[{ data, borderColor:bc, backgroundColor:bg, borderWidth:2, tension:0.4, fill:true, pointRadius:4, pointBackgroundColor:bc }] },
+    options:{ responsive:true, maintainAspectRatio:true, plugins:{legend:{display:false}},
+      scales:{ y:{ticks:{color: dark?'rgba(245,240,232,0.3)':'rgba(13,13,13,0.35)',font:{size:10}}, grid:{color: dark?'rgba(255,255,255,0.05)':INKL}}, x:{ticks:{color: dark?'rgba(245,240,232,0.3)':'rgba(13,13,13,0.35)',font:{size:10}}, grid:{display:false}} } }
+  });
+}
+
+function initCharts() {
+  // Léon Marchand — 400m 4 nages progression
+  mkBar('cm-bar',['Champ. France (Avr.)','Mondiaux Doha (Fév.)','JO Paris (Août)'],[247.70, 246.10, 242.50],true);
+  mkRadar('cm-radar',[98, 97, 99, 85, 100, 92],true);
+  mkLine('cm-line',['Champ. France','Mondiaux Doha','JO Paris'],[247.70, 246.10, 242.50],true);
+
+  // 200m Papillon — comparaison épreuves JO
+  mkBar('ce-bar',['400m 4N (Or)','200m Papillon (Arg.)','200m 4N (Or)'],[242.50, 112.20, 114.80],true);
+  mkRadar('ce-radar',[98, 96, 99, 88, 97, 90],true);
+  // Médailles comme bar chart horizontal simulé
+  new Chart(document.getElementById('ce-line'), {
+    type: 'bar',
+    data: {
+      labels: ['400 m 4 Nages', '200 m Papillon', '200 m 4 Nages'],
+      datasets: [{
+        label: 'Résultat',
+        data: [3, 2, 3],
+        backgroundColor: ['rgba(232,184,75,0.5)', 'rgba(180,180,180,0.4)', 'rgba(232,184,75,0.5)'],
+        borderColor: [GOLD, 'rgba(200,200,200,0.8)', GOLD],
+        borderWidth: 1, borderRadius: 4
+      }]
+    },
+    options: {
+      responsive:true, maintainAspectRatio:true,
+      plugins:{ legend:{display:false}, tooltip:{callbacks:{label:ctx => ctx.raw===3?'Or 🥇':'Argent 🥈'}} },
+      scales:{ y:{ticks:{display:false}, grid:{color:'rgba(255,255,255,0.05)'}}, x:{ticks:{color:'rgba(245,240,232,0.3)',font:{size:10}}, grid:{display:false}} }
+    }
+  });
+
+  // Saison 2024 — analyse globale
+  mkBar('cb-bar',['Planification','Pic de forme JO','Progression 400m','Gestion multi-épreuves'],[95, 100, 95, 90],true);
+  mkRadar('cb-radar',[98, 95, 99, 87, 100, 92],true);
+  // Progression chronos avr → août
+  mkLine('cb-line',['Avr. 2024 (Champ. Fr.)','Fév. 2024 (Mondiaux)','Août 2024 (JO Paris)'],[247.70, 246.10, 242.50],true);
+
+  // Radar comparatif innovations — scénarios
+  new Chart(document.getElementById('radar-comp'), {
+    type:'radar',
+    data:{
+      labels:['IA Sport','Blockchain','8K Médias','Transport IA','Énergie IA','Sécurité IA'],
+      datasets:[
+        { label:'Optimiste', data:[90,95,85,80,95,88], backgroundColor:'rgba(26,107,43,0.1)', borderColor:'#1A6B2B', borderWidth:2, pointBackgroundColor:'#1A6B2B', pointRadius:5 },
+        { label:'Intermédiaire', data:[60,70,65,55,70,60], backgroundColor:'rgba(200,146,42,0.08)', borderColor:'#C8922A', borderWidth:2, borderDash:[4,4], pointBackgroundColor:'#C8922A', pointRadius:4 },
+        { label:'Pessimiste', data:[30,40,45,25,40,35], backgroundColor:'rgba(212,43,43,0.06)', borderColor:'rgba(212,43,43,0.6)', borderWidth:2, borderDash:[2,4], pointBackgroundColor:'rgba(212,43,43,0.6)', pointRadius:4 }
+      ]
+    },
+    options:{ responsive:true, plugins:{ legend:{ display:true, labels:{ color:'rgba(13,13,13,0.5)', font:{size:12}, usePointStyle:true }}},
+      scales:{ r:{ min:0, max:100, ticks:{display:false}, grid:{color:INKL}, pointLabels:{color:'rgba(13,13,13,0.5)',font:{size:12}} }} }
+  });
+}
+
+// NAV active
+const secs = document.querySelectorAll('section[id]');
+const nls = document.querySelectorAll('.nav-link[data-s]');
+secs.forEach(s => {
+  new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if(e.isIntersecting) {
+        nls.forEach(a => a.classList.remove('active'));
+        const l = document.querySelector(`.nav-link[data-s="${e.target.id}"]`);
+        if(l) l.classList.add('active');
+      }
+    });
+  },{threshold:0.3}).observe(s);
+});
+
+// Fade in
+document.querySelectorAll('.fi').forEach(el => {
+  new IntersectionObserver(entries => {
+    entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('vis'); }});
+  },{threshold:0.08}).observe(el);
+});
+
+// Timeline
+document.querySelectorAll('.tl-item').forEach(el => {
+  new IntersectionObserver(entries => {
+    entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('vis'); }});
+  },{threshold:0.15}).observe(el);
+});
+
+// Progress bars
+document.querySelectorAll('.ic').forEach(card => {
+  new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if(e.isIntersecting) {
+        e.target.querySelectorAll('.prog-fill').forEach(f => f.style.width = f.dataset.w + '%');
+      }
+    });
+  },{threshold:0.2}).observe(card);
+});
+
+// Eco cards
+function openEco(card, id) {
+  const panel = document.getElementById(id);
+  const isOpen = card.classList.contains('open');
+  document.querySelectorAll('.eco-card.open').forEach(c => c.classList.remove('open'));
+  document.querySelectorAll('.eco-detail-panel.open').forEach(p => p.classList.remove('open'));
+  if(!isOpen) { card.classList.add('open'); panel.classList.add('open'); }
+}
+
+// Athlete
+function switchAth(name, btn) {
+  document.querySelectorAll('.ath-tab').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.ath-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('ap-'+name).classList.add('active');
+}
+
+// Filter
+function filt(cat, btn) {
+  document.querySelectorAll('.filt').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  document.querySelectorAll('.ic').forEach(c => {
+    c.classList.toggle('gone', cat !== 'all' && c.dataset.c !== cat);
+  });
+}
+
+window.addEventListener('load', initCharts);
+</script>
+</body>
+</html>
